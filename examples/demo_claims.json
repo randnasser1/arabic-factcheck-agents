@@ -1,0 +1,9 @@
+[
+  {"claim": "برج خليفة يقع في أبوظبي", "expected": "REFUTED"},
+  {"claim": "عمّان هي عاصمة المملكة الأردنية الهاشمية", "expected": "SUPPORTED"},
+  {"claim": "جامعة محمد بن زايد للذكاء الاصطناعي تقع في دبي", "expected": "REFUTED"},
+  {"claim": "اللغة العربية إحدى اللغات الرسمية الست في الأمم المتحدة", "expected": "SUPPORTED"},
+  {"claim": "البحر الميت هو أخفض نقطة على اليابسة في العالم", "expected": "SUPPORTED"},
+  {"claim": "Petra was built by the Romans.", "expected": "REFUTED"},
+  {"claim": "The Nile is the longest river in Africa.", "expected": "SUPPORTED"}
+]

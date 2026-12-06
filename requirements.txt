@@ -1,0 +1,8 @@
+ddgs==9.16.1
+gradio==6.33.0
+langchain-core==1.9.1
+langchain-ollama==1.2.0
+langgraph==1.2.25
+pandas==3.1.2
+requests==2.34.2
+scikit-learn==1.9.1
