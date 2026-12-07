@@ -47,11 +47,34 @@ The pipeline is a [LangGraph](https://github.com/langchain-ai/langgraph) state g
 2. **Single LLM + retrieval:** search with the claim, then one Judge call.
 3. **Multi-agent:** the full pipeline above (Explainer off).
 
-RESULTS_TABLE
+| System | n | Accuracy | Macro F1 | Coverage | Acc. when answered | Recall TRUE | Recall FALSE | Median time |
+|---|---|---|---|---|---|---|---|---|
+| Single LLM, no retrieval | 60 | 0.02 | 0.03 | 0.03 | 0.50 | 0.03 | 0.00 | 15s |
+| Single LLM + retrieval | 60 | 0.27 | 0.26 | 0.52 | 0.52 | 0.53 | 0.00 | 34s |
+| Multi-agent (this project) | 60 | 0.17 | 0.25 | 0.28 | 0.59 | 0.23 | 0.10 | 222s |
+
+NOT_ENOUGH_INFO counts as wrong in Accuracy and Macro F1. *Coverage* is the share of claims that got a TRUE or FALSE verdict. Per-claim outputs, including every agent transcript, are in [`eval/results/`](eval/results/).
 
 **What the numbers mean**
 
-ANALYSIS
+How each system's verdicts split (gold label → prediction):
+
+| System | SUPPORTED | REFUTED | NOT_ENOUGH_INFO |
+|---|---|---|---|
+| No retrieval | 2 (1 correct) | 0 | 58 |
+| Single LLM + retrieval | 31 (16 correct) | 0 | 29 |
+| Multi-agent | 14 (7 correct) | 3 (3 correct) | 43 |
+
+- **On raw accuracy the multi-agent system loses** to the single-call baseline (0.17 vs 0.27). I'm reporting that as it is.
+- **The baseline's lead comes from a bias, not from checking.** It never said REFUTED. It called every claim it answered SUPPORTED, and half of those were false rumours. On a balanced set, that is a coin flip: 0.52 accuracy when answered.
+- **The agents are the only system that refuted anything.** All three of their REFUTED verdicts were correct, and their accuracy when answering is the highest (0.59). The Skeptic's job is to look for contradicting evidence, and it shows here. It also makes the pipeline cautious: it abstained on 72% of claims.
+- **The model alone knows almost nothing about these claims** (2 answers out of 60). AraFacts claims are local news rumours, which a 3B model hasn't memorised, so retrieval is the deciding factor.
+- **Retrieval is the bottleneck.** Most AraFacts claims are debunked only on fact-checking sites, which are blocked here on purpose so the system can't copy the answer. Wikipedia and general web results rarely mention a specific viral rumour. That leaves NOT_ENOUGH_INFO as the honest answer for many claims.
+- **Cost:** the agents take about 6.5 times as long per claim (median 222 s vs 34 s on a laptop CPU).
+
+**Limits.** Sixty claims is a small sample: one claim moves accuracy by 1.7 points, so the gaps between systems are indicative, not significant. One model (Qwen2.5-3B) was tested, with one run (temperature 0).
+
+**Next steps:** a larger model (7B+ on a GPU), a news-archive retriever with dated search, calibrating the Judge's abstention threshold, and a larger sample with confidence intervals.
 
 ## Run it
 
