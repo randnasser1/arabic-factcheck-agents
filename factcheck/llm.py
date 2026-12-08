@@ -23,6 +23,7 @@ def _model(json_mode: bool, max_tokens: int) -> ChatOllama:
         num_ctx=config.NUM_CTX,
         num_predict=max_tokens,
         format="json" if json_mode else None,
+        keep_alive="30m",  # keep the model in memory between calls
         client_kwargs={"timeout": config.LLM_TIMEOUT_S},
     )
 

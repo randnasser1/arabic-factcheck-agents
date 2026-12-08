@@ -19,17 +19,18 @@ from .retrieval import gather
 
 VERDICTS = ("SUPPORTED", "REFUTED", "NOT_ENOUGH_INFO")
 AGENT_LABELS = {
-    "planner": "🧭 Planner",
-    "researcher": "🔎 Researcher",
-    "skeptic": "🤨 Skeptic",
-    "judge": "⚖️ Judge",
-    "explainer": "💬 Explainer",
+    "planner": "Planner",
+    "researcher": "Researcher",
+    "skeptic": "Skeptic",
+    "judge": "Judge",
+    "explainer": "Explainer",
 }
 
 
 class FactCheckState(TypedDict, total=False):
     claim: str
     explain: bool
+    max_rounds: int
     language: str
     sub_claims: list[str]
     queries: list[str]
@@ -130,14 +131,14 @@ def skeptic(state: FactCheckState) -> dict:
     # A useful follow-up query is short keywords; small models sometimes write a sentence.
     if has_cjk(new_query) or len(new_query.split()) > 8:
         new_query = ""
-    can_continue = state.get("rounds", 0) < config.MAX_RESEARCH_ROUNDS
+    can_continue = state.get("rounds", 0) < state.get("max_rounds", config.MAX_RESEARCH_ROUNDS)
     asks_more = (not sufficient) and bool(new_query) and can_continue
 
     msg = objection
     if asks_more:
-        msg += f"\n\n↩️ Researcher, please also search for: `{new_query}`"
+        msg += f"\n\nFollow-up query for the Researcher: `{new_query}`"
     elif not sufficient:
-        msg += "\n\n(Out of research rounds — passing to the Judge.)"
+        msg += "\n\n(Research round limit reached; passing to the Judge.)"
     return {
         "objection": objection,
         "pending_query": new_query if asks_more else "",
@@ -225,9 +226,11 @@ def graph():
     return _GRAPH
 
 
-def stream_claim(claim: str, explain: bool = True) -> Iterator[tuple[str, dict]]:
+def stream_claim(claim: str, explain: bool = True,
+                 max_rounds: int = config.MAX_RESEARCH_ROUNDS) -> Iterator[tuple[str, dict]]:
     """Yield (node_name, update) as each agent finishes."""
-    for chunk in graph().stream({"claim": claim, "explain": explain, "transcript": []},
+    start = {"claim": claim, "explain": explain, "max_rounds": max_rounds, "transcript": []}
+    for chunk in graph().stream(start,
                                 stream_mode="updates"):
         for node, update in chunk.items():
             yield node, update or {}

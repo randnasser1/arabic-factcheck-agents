@@ -102,7 +102,7 @@ def main() -> None:
             record = {**item, **result}
             with out_path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(record, ensure_ascii=False) + "\n")
-            ok = "✓" if result["verdict"] == item["gold"] else "✗"
+            ok = "correct" if result["verdict"] == item["gold"] else "wrong  "
             print(f"  [{i}/{len(todo)}] {ok} gold={item['gold']:<9} pred={result['verdict']:<15} "
                   f"{result.get('latency_s', 0):>6}s  ({(time.time() - start) / 60:.0f} min)", flush=True)
 
